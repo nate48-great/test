@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tempmon import read_temps
+from tempmon import parse_windows_temps, read_temps
 
 
 class ReadTempsTest(unittest.TestCase):
@@ -14,6 +14,10 @@ class ReadTempsTest(unittest.TestCase):
                 (zone / "type").write_text(name + "\n")
                 (zone / "temp").write_text(temp)
             self.assertEqual(read_temps(root), [("cpu", 48.5), ("outside", -2.0)])
+
+    def test_parses_windows_output(self):
+        temps = parse_windows_temps("\\_TZ.CPUZ|3232\n\\_TZ.IDLE|0\n\\_TZ.NONE|\n")
+        self.assertEqual([(n, round(t, 2)) for n, t in temps], [("\\_TZ.CPUZ", 50.05)])
 
 
 if __name__ == "__main__":
